@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja das Estações</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .season-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 1rem;
+            transition: background-color 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .intro { background-color: black; color: white; }
+        
+        /* COLOQUE A IMAGEM DE FUNDO DA SEÇÃO DE VERÃO AQUI */
+        .summer { 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2073&q=80');
+            color: white;
+        }
+        
+        /* COLOQUE A IMAGEM DE FUNDO DA SEÇÃO DE OUTONO AQUI */
+        .autumn { 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://conhecimentocientifico.r7.com/wp-content/uploads/2020/03/Outono.jpg');
+            color: white;
+        }
+        
+        /* COLOQUE A IMAGEM DE FUNDO DA SEÇÃO DE INVERNO AQUI */
+        .winter { 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://cdn.pixabay.com/photo/2022/11/29/09/01/winter-7624034_1280.jpg');
+            color: white;
+        }
+        
+        /* COLOQUE A IMAGEM DE FUNDO DA SEÇÃO DE PRIMAVERA AQUI */
+        .spring { 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://educasc.com.br/wp-content/uploads/2023/09/iStock-1394440950-scaled.webp');
+            color: white;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease-in-out;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .animate-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+        .scroll-indicator {
+            position: fixed;
+            top: 50%;
+            right: 1rem;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 50;
+        }
+        .scroll-dot {
+            width: 12px;
+            height: 12px;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            transition: background-color 0.3s ease-in-out;
+            cursor: pointer;
+        }
+        .scroll-dot.active {
+            background-color: white;
+        }
+
+        .cart-modal, .checkout-modal {
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-black text-white">
+
+    <!-- Header com navegação, busca e carrinho -->
+    <header class="fixed top-0 left-0 w-full bg-black bg-opacity-75 shadow-lg z-50 transition-all duration-300">
+        <nav class="container mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div class="flex items-center space-x-6">
+                <h1 class="text-3xl font-bold text-white">Estações</h1>
+                <a href="#intro" class="nav-link text-white font-semibold transition-colors duration-300">Início</a>
+                <a href="#verao" class="nav-link text-gray-400 hover:text-white font-semibold transition-colors duration-300">Verão</a>
+                <a href="#outono" class="nav-link text-gray-400 hover:text-white font-semibold transition-colors duration-300">Outono</a>
+                <a href="#inverno" class="nav-link text-gray-400 hover:text-white font-semibold transition-colors duration-300">Inverno</a>
+                <a href="#primavera" class="nav-link text-gray-400 hover:text-white font-semibold transition-colors duration-300">Primavera</a>
+            </div>
+            <div class="flex items-center space-x-4 w-full md:w-auto">
+                <input type="text" id="searchInput" placeholder="Pesquisar produtos..." class="w-full md:w-64 px-4 py-2 rounded-full border-2 border-gray-700 bg-gray-800 text-white placeholder-gray-500 focus:outline-none focus:border-white transition-colors duration-300">
+                <button id="cart-button" class="relative p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.182 1.953.69 2.456l.707.707A1.91 1.91 0 0017.5 21H18a1 1 0 001-1v-2a1 1 0 00-1-1H7.5" />
+                    </svg>
+                    <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full transform translate-x-1/2 -translate-y-1/2">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Modal do Carrinho (escondido por padrão) -->
+    <div id="cart-modal" class="fixed inset-0 flex items-center justify-center hidden cart-modal">
+        <div class="bg-white p-8 rounded-lg shadow-2xl w-full max-w-lg mx-4 relative">
+            <h3 class="text-3xl font-bold text-gray-900 mb-6">Seu Carrinho</h3>
+            <div id="cart-items" class="space-y-4 max-h-96 overflow-y-auto">
+                <!-- Itens do carrinho serão inseridos aqui pelo JavaScript -->
+            </div>
+            <div class="mt-6 pt-4 border-t-2 border-gray-200">
+                <div class="flex justify-between items-center text-xl font-bold text-gray-900">
+                    <span>Total:</span>
+                    <span id="cart-total">R$ 0,00</span>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button id="checkout-button" class="px-6 py-3 rounded-full bg-green-600 text-white font-bold hover:bg-green-700 transition-colors duration-300">Finalizar Compra</button>
+            </div>
+            <button id="close-cart-button" class="absolute top-4 right-4 text-gray-500 hover:text-gray-900 transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Novo Modal de Checkout (escondido por padrão) -->
+    <div id="checkout-modal" class="fixed inset-0 flex items-center justify-center hidden checkout-modal">
+        <div class="bg-white p-8 rounded-lg shadow-2xl w-full max-w-lg mx-4 relative">
+            <h3 class="text-3xl font-bold text-gray-900 mb-6 text-center">Finalizar Compra</h3>
+            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-6" role="alert">
+                <p class="font-bold">Aviso:</p>
+                <p>Este é um formulário de demonstração. Não insira dados reais de cartão de crédito.</p>
+            </div>
+            <form id="checkout-form" class="space-y-6">
+                <div>
+                    <label for="cep" class="block text-sm font-medium text-gray-700">CEP</label>
+                    <input type="text" id="cep" name="cep" required placeholder="Ex: 12345-678" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="card-name" class="block text-sm font-medium text-gray-700">Nome do Titular</label>
+                    <input type="text" id="card-name" name="card-name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="card-number" class="block text-sm font-medium text-gray-700">Número do Cartão</label>
+                    <input type="tel" id="card-number" name="card-number" required placeholder="XXXX XXXX XXXX XXXX" maxlength="16" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="expiry-date" class="block text-sm font-medium text-gray-700">Validade</label>
+                        <input type="text" id="expiry-date" name="expiry-date" required placeholder="MM/AA" maxlength="5" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="cvv" class="block text-sm font-medium text-gray-700">CVV</label>
+                        <input type="tel" id="cvv" name="cvv" required placeholder="XXX" maxlength="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancel-checkout-button" class="px-4 py-2 rounded-full text-gray-600 font-bold hover:text-gray-900 transition-colors duration-300">Cancelar</button>
+                    <button type="submit" class="px-6 py-3 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Pagar</button>
+                </div>
+            </form>
+            <button id="close-checkout-button" class="absolute top-4 right-4 text-gray-500 hover:text-gray-900 transition-colors duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+
+    <main>
+        <!-- Seção de Introdução -->
+        <section id="intro" class="season-section intro text-center">
+            <h2 class="text-6xl md:text-8xl font-extrabold mb-4 animate-in">Loja das Estações</h2>
+            <p class="text-xl md:text-2xl max-w-2xl px-4 animate-in">
+                Descubra a coleção perfeita para cada momento do ano. Na Loja das Estações, a moda e o conforto se adaptam ao clima, garantindo que você esteja sempre preparado e com estilo, seja qual for a estação.
+            </p>
+        </section>
+
+        <!-- Seção Verão -->
+        <section id="verao" class="season-section summer flex flex-col items-center justify-center">
+            <h2 class="text-5xl md:text-6xl font-extrabold text-white text-shadow-lg mb-8 animate-in">Verão</h2>
+            <p class="text-xl md:text-2xl text-white text-shadow-md mb-12 text-center animate-in">Produtos para curtir o sol.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl animate-in">
+                <!-- PRODUTO 1 - VERÃO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Chinelo de Praia" data-price="49.90" data-img="https://img.irroba.com.br/fit-in/600x600/filters:fill(fff):quality(80)/reidosch/catalog/api/app-9741/651c601a3956f.jpg">
+                    <img src="https://img.irroba.com.br/fit-in/600x600/filters:fill(fff):quality(80)/reidosch/catalog/api/app-9741/651c601a3956f.jpg" alt="Chinelo" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Chinelo de Praia</h3>
+                    <p class="text-gray-600 mb-4">Conforto e estilo para o seu verão.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 49,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 2 - VERÃO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Biquíni Tropical" data-price="99.90" data-img="https://placehold.co/300x200/007bff/ffffff?text=Biquini">
+                    <img src="https://cdn.dooca.store/142360/products/img-7970_640x640+fill_ffffff.png?v=1730839161&webp=0" alt="Biquíni" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Biquíni Tropical</h3>
+                    <p class="text-gray-600 mb-4">O look perfeito para a estação mais quente.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 99,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 3 - VERÃO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Protetor Solar FPS 50" data-price="59.90" data-img="https://placehold.co/300x200/F06449/ffffff?text=Protetor">
+                    <img src="https://cdn.awsli.com.br/600x1000/764/764220/produto/89452197/44fcb9efd7.jpg" alt="Protetor Solar" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Protetor Solar FPS 50</h3>
+                    <p class="text-gray-600 mb-4">Proteja sua pele com o melhor.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 59,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Outono -->
+        <section id="outono" class="season-section autumn flex flex-col items-center justify-center">
+            <h2 class="text-5xl md:text-6xl font-extrabold text-white text-shadow-lg mb-8 animate-in">Outono</h2>
+            <p class="text-xl md:text-2xl text-white text-shadow-md mb-12 text-center animate-in">Prepare-se para o clima fresco.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl animate-in">
+                <!-- PRODUTO 1 - OUTONO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Jaqueta" data-price="249.90" data-img="https://placehold.co/300x200/805e46/ffffff?text=Jaqueta">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxPiE7q-8r8FOTUsj0L8F_xyW2dsQ_rtTWyA&s" alt="Jaqueta" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Jaqueta</h3>
+                    <p class="text-gray-600 mb-4">Estilo e proteção contra o vento.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 249,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 2 - OUTONO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Cachecol de Lã" data-price="79.90" data-img="https://placehold.co/300x200/402c2e/ffffff?text=Cachecol">
+                    <img src="https://thumb.braavo.me/bff/400/568633907.jpg" alt="Cachecol" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Cachecol de Lã</h3>
+                    <p class="text-gray-600 mb-4">Toque macio para dias mais frios.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 79,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 3 - OUTONO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Botas de Cano Curto" data-price="189.90" data-img="https://placehold.co/300x200/B24D4D/ffffff?text=Botas">
+                    <img src="https://assets.timberland.eu/images/t_img/f_auto,h_650,w_650,e_sharpen:60/dpr_2.0/v1725458630/TB110361713-HERO/Timberland-Premium-6Inch-Waterproof-Boot-for-Women-in-Yellow.png" alt="Botas" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Botas</h3>
+                    <p class="text-gray-600 mb-4">Conforto e durabilidade para a estação.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 189,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Inverno -->
+        <section id="inverno" class="season-section winter flex flex-col items-center justify-center">
+            <h2 class="text-5xl md:text-6xl font-extrabold text-white text-shadow-lg mb-8 animate-in">Inverno</h2>
+            <p class="text-xl md:text-2xl text-white text-shadow-md mb-12 text-center animate-in">Aconchego e calor para os dias frios.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl animate-in">
+                <!-- PRODUTO 1 - INVERNO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Casaco de Lã" data-price="399.90" data-img="https://placehold.co/300x200/2F4F4F/ffffff?text=Casaco">
+                    <img src="https://lojabbbasico.vteximg.com.br/arquivos/ids/196730-1000-1300/casaco-de-moletom-rosa-claro.jpg?v=636582772482630000" alt="Casaco" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Casaco de Lã</h3>
+                    <p class="text-gray-600 mb-4">Mantenha-se aquecido com elegância.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 399,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 2 - INVERNO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Luvas de Couro" data-price="89.90" data-img="https://placehold.co/300x200/1C2833/ffffff?text=Luvas">
+                    <img src="https://images.tcdn.com.br/img/img_prod/752599/luva_masculina_em_couro_legitimo_e_forro_pluma_15_1_20210818103920.jpg" alt="Luvas" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Luvas de Couro</h3>
+                    <p class="text-gray-600 mb-4">Toque de sofisticação para o inverno.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 89,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 3 - INVERNO -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Chá Importado" data-price="29.90" data-img="https://placehold.co/300x200/5D5D81/ffffff?text=Chá">
+                    <img src="https://i0.wp.com/chado.com.br/wp-content/uploads/2023/07/folhas-do-blend-de-cha-verde-frutas-vermelhas.webp?resize=500%2C500&ssl=1" alt="Chá" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Chá Importado</h3>
+                    <p class="text-gray-600 mb-4">Aqueça-se com sabores inesquecíveis.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 29,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Primavera -->
+        <section id="primavera" class="season-section spring flex flex-col items-center justify-center">
+            <h2 class="text-5xl md:text-6xl font-extrabold text-white text-shadow-lg mb-8 animate-in">Primavera</h2>
+            <p class="text-xl md:text-2xl text-white text-shadow-md mb-12 text-center animate-in">Flores e cores para renovar.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl animate-in">
+                <!-- PRODUTO 1 - PRIMAVERA -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Vestido Floral" data-price="159.90" data-img="https://placehold.co/300x200/21B0A0/ffffff?text=Vestido">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRstuOXYfZY65uHBOQ_XhmhLslMABdyFZ98NA&s" alt="Vestido" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Vestido Floral</h3>
+                    <p class="text-gray-600 mb-4">Celebre a estação com leveza e estilo.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 159,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 2 - PRIMAVERA -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Perfume de Jasmim" data-price="129.90" data-img="https://placehold.co/300x200/D0A8B8/ffffff?text=Perfume">
+                    <img src="https://cdn.sistemawbuy.com.br/arquivos/feb5eb39b3a2004abcc3bcd79041ba64/produtos/649ccf10d1809/20230628212349-649ccf15a6188.jpg" alt="Perfume" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Perfume de Jasmim</h3>
+                    <p class="text-gray-600 mb-4">Uma fragrância para o ar de renovação.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 129,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+                <!-- PRODUTO 3 - PRIMAVERA -->
+                <div class="product-card p-6 flex flex-col items-center text-center" data-name="Kit de Jardinagem" data-price="89.90" data-img="https://placehold.co/300x200/A0B9C9/ffffff?text=Kit%20Jardim">
+                    <img src="https://cdn.awsli.com.br/2500x2500/2202/2202636/produto/21536858613f46e4a4d.jpg" alt="Kit de Jardinagem" class="rounded-lg mb-4">
+                    <h3 class="product-name text-2xl font-semibold mb-2 text-gray-800">Kit de Jardinagem</h3>
+                    <p class="text-gray-600 mb-4">Perfeito para quem ama cultivar.</p>
+                    <span class="product-price text-xl font-bold text-gray-900">R$ 89,90</span>
+                    <button class="add-to-cart-btn mt-4 px-6 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors duration-300">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('.season-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const scrollDots = document.querySelectorAll('.scroll-dot');
+            const searchInput = document.getElementById('searchInput');
+            const productCards = document.querySelectorAll('.product-card');
+            const cartButton = document.getElementById('cart-button');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCartButton = document.getElementById('close-cart-button');
+            const checkoutButton = document.getElementById('checkout-button');
+            const checkoutModal = document.getElementById('checkout-modal');
+            const closeCheckoutButton = document.getElementById('close-checkout-button');
+            const cancelCheckoutButton = document.getElementById('cancel-checkout-button');
+            const checkoutForm = document.getElementById('checkout-form');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartCountElement = document.getElementById('cart-count');
+            const mainElement = document.querySelector('main');
+            
+            let cart = [];
+
+            // Função para renderizar os itens do carrinho
+            const renderCart = () => {
+                cartItemsContainer.innerHTML = '';
+                let total = 0;
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-gray-500">Seu carrinho está vazio.</p>';
+                } else {
+                    cart.forEach((item, index) => {
+                        const itemElement = document.createElement('div');
+                        itemElement.classList.add('flex', 'items-center', 'justify-between', 'py-2', 'border-b', 'border-gray-100');
+                        itemElement.innerHTML = `
+                            <div class="flex items-center space-x-4">
+                                <img src="${item.img}" alt="${item.name}" class="w-16 h-16 rounded-md">
+                                <div class="text-gray-900">
+                                    <p class="font-bold">${item.name}</p>
+                                    <p class="text-sm text-gray-500">R$ ${item.price.toFixed(2)}</p>
+                                </div>
+                            </div>
+                            <button class="remove-from-cart-btn text-red-500 hover:text-red-700 transition-colors duration-300" data-index="${index}">
+                                Remover
+                            </button>
+                        `;
+                        cartItemsContainer.appendChild(itemElement);
+                        total += item.price;
+                    });
+                }
+                cartTotalElement.textContent = `R$ ${total.toFixed(2)}`;
+                cartCountElement.textContent = cart.length;
+            };
+
+            // Evento para adicionar ao carrinho
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const productCard = event.target.closest('.product-card');
+                    const product = {
+                        name: productCard.dataset.name,
+                        price: parseFloat(productCard.dataset.price),
+                        img: productCard.dataset.img
+                    };
+                    cart.push(product);
+                    renderCart();
+                    cartModal.classList.remove('hidden');
+                });
+            });
+
+            // Evento para remover do carrinho
+            cartItemsContainer.addEventListener('click', (event) => {
+                if (event.target.classList.contains('remove-from-cart-btn')) {
+                    const index = event.target.dataset.index;
+                    cart.splice(index, 1);
+                    renderCart();
+                }
+            });
+
+            // Evento para abrir o carrinho
+            cartButton.addEventListener('click', () => {
+                cartModal.classList.remove('hidden');
+            });
+
+            // Evento para fechar o carrinho
+            closeCartButton.addEventListener('click', () => {
+                cartModal.classList.add('hidden');
+            });
+
+            // Evento para abrir o modal de checkout
+            checkoutButton.addEventListener('click', () => {
+                if (cart.length > 0) {
+                    cartModal.classList.add('hidden');
+                    checkoutModal.classList.remove('hidden');
+                } else {
+                    alert('Seu carrinho está vazio!');
+                }
+            });
+
+            // Evento para fechar o modal de checkout
+            closeCheckoutButton.addEventListener('click', () => {
+                checkoutModal.classList.add('hidden');
+            });
+
+            // Evento para cancelar o checkout
+            cancelCheckoutButton.addEventListener('click', () => {
+                checkoutModal.classList.add('hidden');
+                cartModal.classList.remove('hidden'); // Volta para o carrinho
+            });
+
+            // Evento de envio do formulário de checkout
+            checkoutForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                // Simula o processamento do pagamento
+                setTimeout(() => {
+                    alert('Compra finalizada com sucesso!');
+                    cart = []; // Limpa o carrinho
+                    renderCart();
+                    checkoutModal.classList.add('hidden');
+                }, 1000);
+            });
+
+            // Função de pesquisa aprimorada
+            searchInput.addEventListener('input', (event) => {
+                const searchTerm = event.target.value.toLowerCase();
+                let foundProduct = false;
+                
+                // Esconde todas as seções e mostra apenas os produtos
+                sections.forEach(section => section.style.display = 'none');
+                
+                // Remove a mensagem de 'nenhum resultado' se existir
+                const noResultsMessage = document.getElementById('no-results-message');
+                if (noResultsMessage) {
+                    noResultsMessage.remove();
+                }
+
+                // Cria uma seção de resultados para os produtos encontrados
+                let resultsSection = document.getElementById('searchResults');
+                if (!resultsSection) {
+                    resultsSection = document.createElement('section');
+                    resultsSection.id = 'searchResults';
+                    resultsSection.classList.add('season-section', 'flex', 'flex-col', 'items-center', 'justify-center', 'animate-in');
+                    mainElement.appendChild(resultsSection);
+                }
+
+                resultsSection.innerHTML = `
+                    <h2 class="text-5xl md:text-6xl font-extrabold text-white text-shadow-lg mb-8 animate-in">Resultados da Pesquisa</h2>
+                    <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl animate-in"></div>
+                `;
+
+                const resultsGrid = document.getElementById('resultsGrid');
+
+                productCards.forEach(card => {
+                    const productName = card.dataset.name.toLowerCase();
+                    if (searchTerm === '' || productName.includes(searchTerm)) {
+                        card.style.display = 'flex';
+                        resultsGrid.appendChild(card);
+                        foundProduct = true;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Se não houver produtos encontrados, exibe uma mensagem
+                if (!foundProduct && searchTerm !== '') {
+                    resultsSection.innerHTML = `
+                        <h2 class="text-5xl md:text-6xl font-extrabold text-white text-shadow-lg mb-8 animate-in">Resultados da Pesquisa</h2>
+                        <p id="no-results-message" class="text-xl text-gray-400">Nenhum produto encontrado para "${event.target.value}".</p>
+                    `;
+                } else if (searchTerm === '') {
+                    // Se o campo de busca estiver vazio, restaura a exibição normal
+                    sections.forEach(section => section.style.display = 'flex');
+                    if (resultsSection) {
+                        resultsSection.remove();
+                    }
+                }
+            });
+
+            // Funções de rolagem e ativação de links existentes
+            const updateActiveElements = (currentSectionId) => {
+                navLinks.forEach(link => {
+                    const linkTarget = link.getAttribute('href').substring(1);
+                    if (linkTarget === currentSectionId) {
+                        link.classList.add('text-white', 'font-extrabold');
+                        link.classList.remove('text-gray-400');
+                    } else {
+                        link.classList.remove('text-white', 'font-extrabold');
+                        link.classList.add('text-gray-400');
+                    }
+                });
+
+                scrollDots.forEach(dot => {
+                    if (dot.getAttribute('data-season') === currentSectionId) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const currentSectionId = entry.target.id;
+                        updateActiveElements(currentSectionId);
+                        
+                        // Atualiza a cor de fundo do body
+                        const body = document.body;
+                        const header = document.querySelector('header');
+
+                        if (currentSectionId === 'intro') {
+                            body.style.backgroundColor = 'black';
+                            body.classList.add('text-white');
+                            header.classList.add('bg-black', 'bg-opacity-75');
+                            header.classList.remove('bg-white', 'bg-opacity-90');
+                        } else {
+                            body.classList.remove('text-white');
+                            header.classList.remove('bg-black', 'bg-opacity-75');
+                            header.classList.add('bg-white', 'bg-opacity-90');
+
+                            if (currentSectionId === 'verao') {
+                                body.style.backgroundColor = '#F8F4E3';
+                            } else if (currentSectionId === 'outono') {
+                                body.style.backgroundColor = '#EBDCB2';
+                            } else if (currentSectionId === 'inverno') {
+                                body.style.backgroundColor = '#D9E4EC';
+                            } else if (currentSectionId === 'primavera') {
+                                body.style.backgroundColor = '#CCE3CC';
+                            }
+                        }
+
+                        // Animação de entrada
+                        entry.target.querySelectorAll('.animate-in').forEach(el => {
+                            el.classList.remove('animate-in');
+                            void el.offsetWidth; // Força reflow
+                            el.classList.add('animate-in');
+                        });
+                    }
+                });
+            }, {
+                threshold: 0.5
+            });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
